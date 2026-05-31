@@ -146,8 +146,9 @@ def chat():
         return jsonify({"error": "Empty message"}), 400
 
     # Get or create user
-    user = User.query.filter_by(username=username).first() or User(username=username)
-    if not user.id:
+    user = User.query.filter_by(username=username).first()
+    if not user:
+        user = User(username=username, points=0, streak=0, badges="")
         db.session.add(user)
 
     # Update streak and per-user conversation history
