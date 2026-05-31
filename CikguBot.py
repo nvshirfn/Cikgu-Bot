@@ -139,7 +139,7 @@ def chat():
     - Rewards points
     - Updates badges
     """
-    data = request.json
+    data = request.json or {}
 
     user_input = data.get("message", "").strip()
     username = data.get("username", "guest").strip() or "guest"
@@ -189,8 +189,14 @@ def generate_quiz():
     """
     Generates a multiple-choice quiz question based on a topic.
     """
-    topic = request.json.get("topic", "science").strip() or "science"
-    prompt = f"Create a Year 6 science MCQ about {topic}. 4 options, state the correct answer."
+    topic = (request.json or {}).get("topic", "science").strip() or "science"
+    prompt = (
+        f"Create a Year 6 science MCQ about {topic}. "
+        "Use exactly this format:\n"
+        "Question: [question]\n"
+        "A) [option]\nB) [option]\nC) [option]\nD) [option]\n"
+        "Correct answer: [letter]"
+    )
 
     try:
         res = client.chat.completions.create(
@@ -201,14 +207,22 @@ def generate_quiz():
         return jsonify({"error": "Could not generate quiz. Please try again."}), 502
 
     lines = res.choices[0].message.content.strip().split("\n")
-    question = lines[0]
+
+    question = ""
+    for l in lines:
+        if l.lower().startswith("question:"):
+            question = l.split(":", 1)[-1].strip()
+            break
+    if not question:
+        question = next((l.strip() for l in lines if l.strip() and l.strip()[:2] not in ["A)", "B)", "C)", "D)"]), lines[0])
+
     choices = [l.strip() for l in lines if l.strip()[:2] in ["A)", "B)", "C)", "D)"]]
 
     correct = ""
     for l in lines:
-        if "correct" in l.lower():
+        if "correct" in l.lower() or "answer" in l.lower():
             for letter in ["A", "B", "C", "D"]:
-                if letter + ")" in l:
+                if letter + ")" in l or l.strip().endswith(letter):
                     correct = letter.lower()
                     break
 
@@ -224,14 +238,16 @@ def quiz_answer():
     """
     Checks quiz answer and awards points if correct.
     """
-    data = request.json
+    data = request.json or {}
     ans = data.get("answer", "").lower().strip()
     correct = data.get("correct_answer", "").lower().strip()
     username = data.get("username", "guest").strip() or "guest"
 
     user = User.query.filter_by(username=username).first()
     if not user:
-        return jsonify({"message": "User not found. Send a chat message first.", "status": "error"}), 404
+        user = User(username=username, points=0, streak=0, badges="")
+        db.session.add(user)
+        db.session.flush()
 
     if ans == correct:
         user.points += 20

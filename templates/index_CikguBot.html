@@ -290,7 +290,7 @@
         <!-- Message input -->
         <div class="input-group">
             <input type="text" id="message" placeholder="Type your question here...">
-            <button onclick="sendMessage()">Send</button>
+            <button id="send-btn" onclick="sendMessage()">Send</button>
         </div>
     </div>
 
@@ -379,7 +379,7 @@ async function sendMessage() {
     const msg = msgInput.value.trim();
     if (!msg) return;
 
-    const sendBtn = document.querySelector(".input-group button");
+    const sendBtn = document.getElementById("send-btn");
     sendBtn.disabled = true;
     msgInput.value = "";
 
