@@ -26,7 +26,9 @@ app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
 
 # Define SQLite database path inside the instance folder
-db_path = os.path.join(basedir, 'instance', 'gamification.db')
+instance_dir = os.path.join(basedir, 'instance')
+os.makedirs(instance_dir, exist_ok=True)
+db_path = os.path.join(instance_dir, 'gamification.db')
 
 # Configure SQLAlchemy database URI
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
