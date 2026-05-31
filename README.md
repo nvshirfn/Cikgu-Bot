@@ -2,6 +2,8 @@
 
 An AI-powered chatbot web app that helps Malaysian Year 6 primary school students learn Science in a fun and interactive way.
 
+**Live Demo:** [https://cikgu-bot.onrender.com](https://cikgu-bot.onrender.com)
+
 ---
 
 ## Features
