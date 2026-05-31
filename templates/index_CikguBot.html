@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================= -->
+    <!-- META CONFIGURATION -->
+    <!-- ============================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cikgu Bot - Year 6 Science</title>
+
+    <!-- Google Font -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap">
+
+    <!-- ============================= -->
+    <!-- INTERNAL STYLESHEET -->
+    <!-- ============================= -->
+    <style>
+        /* Prevents padding and border from affecting element width */
+        * { box-sizing: border-box; }
+
+        /* =============================
+           DESIGN VARIABLES (THEME)
+        ============================== */
+        :root {
+            --primary: #388e3c;
+            --primary-light: #66bb6a;
+            --secondary: #f57f17;
+            --bg-color: #f3f9f1;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --border: #e0e0e0;
+            --user-bubble: #b3e5fc;
+            --bot-bubble: #ffecb3;
+            --radius: 15px;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* =============================
+           BASE PAGE STYLING
+        ============================== */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 { color: var(--primary); margin-top: 0; }
+        h3 { color: var(--secondary); }
+
+        /* =============================
+           TOP BANNER
+        ============================== */
+        .banner img {
+            width: 130px;
+            border-radius: var(--radius);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+        }
+
+        /* =============================
+           MAIN LAYOUT
+        ============================== */
+        .split-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .module-container {
+            flex: 1;
+            min-width: 320px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =============================
+           USERNAME INPUT
+        ============================== */
+        .username-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .username-bar label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .username-bar input {
+            flex: 1;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 2px solid var(--primary-light);
+            font-size: 0.9rem;
+        }
+
+        /* =============================
+           USER STATS BAR
+        ============================== */
+        .stats-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* =============================
+           LOADING INDICATOR
+        ============================== */
+        .typing {
+            background: var(--bot-bubble);
+            align-self: flex-start;
+            padding: 12px 18px;
+            border-radius: 20px;
+            margin: 8px 0;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        /* =============================
+           BADGE DISPLAY
+        ============================== */
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .no-badge {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* =============================
+           CHAT BOX (FIXED HEIGHT + SCROLL)
+        ============================== */
+        .chat-box {
+            height: 350px; /* Fixed height to prevent layout expansion */
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            background: #fafafa;
+            overflow-y: auto; /* Enables vertical scrolling */
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Chat bubbles */
+        .user, .bot {
+            padding: 12px 18px;
+            border-radius: 20px;
+            margin: 8px 0;
+            max-width: 80%;
+        }
+
+        .user {
+            background: var(--user-bubble);
+            align-self: flex-end;
+        }
+
+        .bot {
+            background: var(--bot-bubble);
+            align-self: flex-start;
+        }
+
+        /* =============================
+           INPUT & BUTTONS
+        ============================== */
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 25px;
+            border: 2px solid var(--border);
+            outline: none;
+        }
+
+        button {
+            padding: 10px 22px;
+            border-radius: 25px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* =============================
+           LEADERBOARD TABLE
+        ============================== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        th {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =============================
+     BANNER SECTION
+============================== -->
+<div class="banner">
+    <img src="{{ url_for('static', filename='icons/Cikgu_Bot.png') }}" alt="Cikgu Bot">
+</div>
+
+<!-- =============================
+     MAIN CONTENT AREA
+============================== -->
+<div class="split-container">
+
+    <!-- =============================
+         CHATBOT MODULE
+    ============================== -->
+    <div class="module-container">
+        <h2>🤖 Cikgu Bot</h2>
+        <p style="color: var(--text-muted)">Ask me anything about Year 6 Science!</p>
+
+        <!-- Username entry -->
+        <div class="username-bar">
+            <label for="username">👤 Your name:</label>
+            <input type="text" id="username" placeholder="Enter your name" maxlength="30">
+        </div>
+
+        <!-- User stats display -->
+        <div class="stats-bar">
+            <span>⭐ <span id="points">0</span> pts</span>
+            <span>🔥 Streak: <span id="streak">0</span></span>
+
+            <!-- Badge display -->
+            <div>
+                🏅 Badges:
+                <div id="badge-container" class="badge-container">
+                    <span class="no-badge">No badges yet</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat messages container -->
+        <div class="chat-box" id="chat-box">
+            <div class="bot">Hello! I'm Cikgu Bot. Ready to learn Science?</div>
+        </div>
+
+        <!-- Message input -->
+        <div class="input-group">
+            <input type="text" id="message" placeholder="Type your question here...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <!-- =============================
+         QUIZ + LEADERBOARD MODULE
+    ============================== -->
+    <div class="module-container">
+        <h2>🧠 Science Quiz</h2>
+
+        <!-- Quiz topic input -->
+        <div class="input-group">
+            <input type="text" id="topic" placeholder="Topic (e.g. Microorganisms)">
+            <button onclick="generateQuiz()">Go</button>
+        </div>
+
+        <!-- Quiz question area -->
+        <div id="quiz-question-container"
+             style="display:none; margin-top:20px; background:#e3f2fd; padding:15px; border-radius:10px;">
+            <p id="question" style="font-weight:bold;"></p>
+            <div id="choices"></div>
+            <button onclick="submitAnswer()" style="margin-top:10px; width:100%;">Submit Answer</button>
+        </div>
+
+        <!-- Leaderboard -->
+        <h3 style="margin-top:auto;">🏆 Leaderboard</h3>
+        <table>
+            <thead>
+                <tr><th>Student</th><th>Points</th></tr>
+            </thead>
+            <tbody id="leaderboard"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- =============================
+     JAVASCRIPT LOGIC
+============================== -->
+<script>
+let correctAnswer = "";
+
+/* ── Username persistence ── */
+const usernameInput = document.getElementById("username");
+usernameInput.value = localStorage.getItem("cikgubot_username") || "";
+usernameInput.addEventListener("change", () => {
+    const val = usernameInput.value.trim();
+    usernameInput.value = val;
+    localStorage.setItem("cikgubot_username", val);
+});
+
+function getUsername() {
+    return usernameInput.value.trim() || "guest";
+}
+
+/* ── Safe DOM message helpers (no XSS) ── */
+function appendMessage(cls, text) {
+    const box = document.getElementById("chat-box");
+    const div = document.createElement("div");
+    div.className = cls;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+}
+
+/* ── Renders earned badges dynamically ── */
+function renderBadges(badges) {
+    const container = document.getElementById("badge-container");
+    container.innerHTML = "";
+
+    if (!badges) {
+        container.innerHTML = '<span class="no-badge">No badges yet</span>';
+        return;
+    }
+
+    badges.split(",").filter(Boolean).forEach(b => {
+        const span = document.createElement("span");
+        span.className = "badge";
+        span.textContent = b;
+        container.appendChild(span);
+    });
+}
+
+/* ── Sends user message to chatbot ── */
+async function sendMessage() {
+    const msgInput = document.getElementById("message");
+    const msg = msgInput.value.trim();
+    if (!msg) return;
+
+    const sendBtn = document.querySelector(".input-group button");
+    sendBtn.disabled = true;
+    msgInput.value = "";
+
+    appendMessage("user", msg);
+    const typingEl = appendMessage("typing", "Cikgu Bot is thinking…");
+
+    try {
+        const res = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ message: msg, username: getUsername() })
+        });
+
+        const data = await res.json();
+        typingEl.remove();
+
+        if (!res.ok) {
+            appendMessage("bot", "⚠️ " + (data.error || "Something went wrong. Please try again."));
+        } else {
+            appendMessage("bot", data.response);
+            document.getElementById("points").innerText = data.points;
+            document.getElementById("streak").innerText = data.streak;
+            renderBadges(data.badges);
+            loadLeaderboard();
+        }
+    } catch {
+        typingEl.remove();
+        appendMessage("bot", "⚠️ Could not reach the server. Please check your connection.");
+    } finally {
+        sendBtn.disabled = false;
+        msgInput.focus();
+    }
+}
+
+/* Allow Enter key to send message */
+document.getElementById("message").addEventListener("keydown", e => {
+    if (e.key === "Enter") sendMessage();
+});
+
+/* ── Generates a quiz question ── */
+async function generateQuiz() {
+    const topicInput = document.getElementById("topic");
+    const topic = topicInput.value.trim() || "science";
+    const goBtn = topicInput.nextElementSibling;
+    goBtn.disabled = true;
+    goBtn.textContent = "Loading…";
+
+    try {
+        const res = await fetch("/generate_quiz", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ topic })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            alert(data.error || "Could not generate quiz. Please try again.");
+            return;
+        }
+
+        correctAnswer = data.correct_answer;
+        document.getElementById("question").textContent = data.question;
+
+        const choicesEl = document.getElementById("choices");
+        choicesEl.innerHTML = "";
+        data.choices.forEach(c => {
+            const label = document.createElement("label");
+            label.style.display = "block";
+            label.style.margin = "6px 0";
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "q";
+            radio.value = c.split(") ")[1]?.toLowerCase() ?? c.toLowerCase();
+            radio.style.marginRight = "8px";
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(c));
+            choicesEl.appendChild(label);
+        });
+
+        document.getElementById("quiz-question-container").style.display = "block";
+    } catch {
+        alert("⚠️ Could not reach the server. Please check your connection.");
+    } finally {
+        goBtn.disabled = false;
+        goBtn.textContent = "Go";
+    }
+}
+
+/* ── Submits quiz answer ── */
+async function submitAnswer() {
+    const sel = document.querySelector('input[name="q"]:checked');
+    if (!sel) return alert("Please select an answer first!");
+
+    try {
+        const res = await fetch("/quiz_answer", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                answer: sel.value,
+                correct_answer: correctAnswer,
+                username: getUsername()
+            })
+        });
+
+        const data = await res.json();
+        alert(data.message);
+
+        if (res.ok) {
+            document.getElementById("points").innerText = data.points;
+            renderBadges(data.badges);
+            loadLeaderboard();
+        }
+
+        if (data.status === "correct") {
+            document.getElementById("quiz-question-container").style.display = "none";
+            document.getElementById("topic").value = "";
+        }
+    } catch {
+        alert("⚠️ Could not reach the server. Please check your connection.");
+    }
+}
+
+/* ── Loads leaderboard data ── */
+async function loadLeaderboard() {
+    try {
+        const res = await fetch("/leaderboard");
+        const data = await res.json();
+        const tbody = document.getElementById("leaderboard");
+        tbody.innerHTML = "";
+        data.forEach(u => {
+            const tr = document.createElement("tr");
+            const tdName = document.createElement("td");
+            tdName.textContent = u.username;
+            const tdPts = document.createElement("td");
+            tdPts.textContent = u.points;
+            tr.appendChild(tdName);
+            tr.appendChild(tdPts);
+            tbody.appendChild(tr);
+        });
+    } catch { /* silently ignore leaderboard fetch failures */ }
+}
+
+loadLeaderboard();
+</script>
+</body>
+</html>
