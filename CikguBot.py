@@ -205,7 +205,10 @@ def generate_quiz():
     correct = ""
     for l in lines:
         if "correct" in l.lower():
-            correct = l.split(":")[-1].strip().split(") ")[-1].lower()
+            for letter in ["A", "B", "C", "D"]:
+                if letter + ")" in l:
+                    correct = letter.lower()
+                    break
 
     return jsonify({
         "question": question,
